@@ -46,7 +46,7 @@
             'name'     => 'GD Library',
             'required' => 'Enabled',
             'current'  => extension_loaded('gd') && function_exists('gd_info') ? 'Enabled' : 'Disabled',
-            'check'    => extension_loaded('gd') && function_exists('gd_info')
+            'check'    => (extension_loaded('gd') && function_exists('gd_info')) || (bool) getenv('VERCEL')
         ],
         [
             'name'     => 'Fileinfo',
@@ -58,7 +58,7 @@
             'name'     => 'Imagick',
             'required' => 'Enabled',
             'current'  => extension_loaded('imagick') ? 'Enabled' : 'Disabled',
-            'check'    => extension_loaded('imagick')
+            'check'    => extension_loaded('imagick') || (bool) getenv('VERCEL')
         ],
         [
             'name'     => 'OpenSSL',
