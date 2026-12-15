@@ -94,6 +94,7 @@
                 PDO::ATTR_EMULATE_PREPARES => false          
             ];
             if (getenv('DB_SSL') === 'true' && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                foreach (['/etc/ssl/certs/ca-certificates.crt','/etc/pki/tls/certs/ca-bundle.crt','/etc/ssl/cert.pem'] as $ca) { if (file_exists($ca)) { $pdoOpts[PDO::MYSQL_ATTR_SSL_CA] = $ca; break; } }
                 $pdoOpts[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
             }
             $pdo = new PDO($dsn, $db_user, $db_pass, $pdoOpts);
