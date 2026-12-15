@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "functions": {
+    "api/*.php": {
+      "runtime": "vercel-php@0.7.4",
+      "maxDuration": 60,
+      "memory": 1024,
+      "includeFiles": "{pp-content/**,pp-media/**,assets/**,index.php,pp-404.php,pp-maintenance.php,pp-requirement.php,pp-config.php}"
+    }
+  },
+  "routes": [
+    { "src": "/pp-content/pp-modules/(.*\\.(?:jpg|png))", "dest": "https://raw.githubusercontent.com/PipraPay/PipraPay/main/pp-content/pp-modules/$1" },
+    { "src": "/assets/(.*\\.(?:woff2|png|jpg))", "dest": "https://raw.githubusercontent.com/PipraPay/PipraPay/main/assets/$1" },
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/setup", "dest": "/api/setup.php" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
+  ]
+}
