@@ -15,6 +15,7 @@ if (!$db_host || !$db_name || !$db_user) {
 $dsn = "mysql:host=$db_host;port=$db_port;dbname=$db_name;charset=utf8mb4";
 $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
 if (getenv('DB_SSL') === 'true' && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+    foreach (['/etc/ssl/certs/ca-certificates.crt','/etc/pki/tls/certs/ca-bundle.crt','/etc/ssl/cert.pem'] as $ca) { if (file_exists($ca)) { $opts[PDO::MYSQL_ATTR_SSL_CA] = $ca; break; } }
     $opts[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
 }
 try {
