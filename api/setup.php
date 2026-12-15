@@ -21,9 +21,21 @@ if (getenv('DB_SSL') === 'true' && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CE
 try {
     $pdo = new PDO($dsn, $db_user, $db_pass, $opts);
     $exists = $pdo->query("SHOW TABLES LIKE '{$db_prefix}admin'")->fetch();
-    if ($exists) { exit('Database already setup. Login page-e jan: /login'); }
+    if ($exists) {
+        $adminCount = (int) $pdo->query("SELECT COUNT(*) FROM `{$db_prefix}admin`")->fetchColumn();
+        if ($adminCount > 0) { exit('Database already setup. Login page-e jan: /login'); }
+        // Partial import cleanup: drop leftover tables and re-import cleanly.
+        $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
+        foreach ($pdo->query("SHOW TABLES LIKE '{$db_prefix}%'")->fetchAll(PDO::FETCH_COLUMN) as $tbl) {
+            $pdo->exec("DROP TABLE IF EXISTS `$tbl`");
+        }
+        $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
+    }
     $sql = file_get_contents(__DIR__ . '/../pp-content/pp-install/db.sql');
     if ($db_prefix !== 'pp_') $sql = str_replace('pp_', $db_prefix, $sql);
+    // TiDB compatibility: AUTO_INCREMENT must be declared at CREATE TABLE time.
+    $sql = str_replace('`id` int(11) NOT NULL,', '`id` int(11) NOT NULL AUTO_INCREMENT,', $sql);
+    $sql = preg_replace('/ALTER TABLE `[^`]+`\s+MODIFY `id`[^;]*;/s', '', $sql);
     foreach (array_filter(array_map('trim', explode(";\n", $sql))) as $q) { if ($q !== '') $pdo->exec($q); }
     require __DIR__ . '/../pp-content/pp-include/pp-functions.php';
     $name  = getenv('ADMIN_NAME') ?: 'Nahid';
