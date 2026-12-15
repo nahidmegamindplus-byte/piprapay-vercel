@@ -10,9 +10,8 @@
   },
   "routes": [
     { "src": "/pp-content/pp-modules/(.*\\.(?:jpg|png))", "dest": "https://raw.githubusercontent.com/PipraPay/PipraPay/main/pp-content/pp-modules/$1" },
-    { "src": "/assets/(.*\\.(?:woff2|png|jpg))", "dest": "https://raw.githubusercontent.com/PipraPay/PipraPay/main/assets/$1" },
-    { "src": "/assets/(.*)", "dest": "/assets/$1" },
     { "src": "/setup", "dest": "/api/setup.php" },
+    { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }
